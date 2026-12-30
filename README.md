@@ -5,7 +5,7 @@ Code, test matrices and stored results for the paper
 > Peng Zhao. *Improving Eigenvalue Estimates from Randomized Nyström Sketches.* 2026.
 
 Randomized Nyström approximation underestimates the leading eigenvalues of a positive semidefinite
-matrix. The paper corrects each eigenvalue with a scalar equation. The corrections use only the
+matrix. The paper corrects each eigenvalue with a secular equation. The corrections use only the
 sketch and need no further product with the matrix. `hidden_row.py` contains the method. The other
 files reproduce every table, every figure and the numbers in the text.
 
