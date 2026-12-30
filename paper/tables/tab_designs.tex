@@ -1,0 +1,17 @@
+\begin{tabular}{@{}clrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{$m=16$} & \multicolumn{3}{c}{$m=32$} & ordinary\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+$q$ & spectrum & jackknife & unit & size-matched & jackknife & unit & size-matched & rel.\ RMSE ($32$)\\
+\midrule
+1 & flat & .635 & .0573 & \textbf{.00152} & .636 & .0228 & \textbf{\boldmath$3.29\cdot10^{-5}$} & .697\\
+1 & $j^{-1.5}$ & .265 & .177 & \textbf{.0486} & .298 & .103 & \textbf{.0211} & .0193\\
+1 & $j^{-2}$ & 1.16 & .271 & \textbf{.126} & 1.12 & .122 & \textbf{.0379} & .00256\\
+1 & exponential & 14.3 & .440 & \textbf{.365} & 75.0 & .561 & \textbf{.463} & $1.31\cdot10^{-4}$\\
+2 & $j^{-0.6}$ & 1.09 & .216 & \textbf{.0478} & 1.30 & .131 & \textbf{.0129} & .00231\\
+2 & $j^{-1.2}$ & 8.65 & .396 & \textbf{.160} & 7.78 & .228 & \textbf{.0421} & $3.51\cdot10^{-6}$\\
+2 & broad & .102 & .143 & \textbf{.0124} & .0184 & .0726 & \textbf{.00215} & .00102\\
+3 & $j^{-0.6}$ & 7.46 & .343 & \textbf{.106} & 7.79 & .152 & \textbf{.00815} & $3.17\cdot10^{-6}$\\
+3 & $j^{-1.2}$ & 38.6 & .466 & \textbf{.177} & 27.5 & .301 & \textbf{.0820} & $4.09\cdot10^{-11}$\\
+\bottomrule
+\end{tabular}

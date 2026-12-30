@@ -1,0 +1,70 @@
+"""The 24 public data sets of data/sources.json, as matrices with one row for each example. Labels are not used."""
+import bz2
+import gzip
+import json
+import re
+
+import numpy as np
+from scipy import sparse
+from sklearn.datasets import load_svmlight_file
+
+from experiments.common import DATA
+
+RAW = DATA / 'raw'
+SOURCES = json.loads((DATA / 'sources.json').read_text(encoding='utf8'))
+TEXT = ('E2006-tfidf', 'Enron', 'news20.binary', 'sector')      # sparse data that are scaled to unit rows
+
+
+def file_name(name):
+    return SOURCES[name]['url'].rsplit('/', 1)[1]
+
+
+def sparse_rows(rows):
+    """Sparse matrix from a list of (column, value) pairs for each row, columns starting at 0"""
+    ends = np.cumsum([0] + [len(row) for row in rows])
+    columns, values = zip(*(pair for row in rows for pair in row))
+    return sparse.csr_matrix((np.array(values, float), np.array(columns), ends))
+
+
+def load(name, raw=RAW):
+    """The feature matrix of a data set, dense for Fashion-MNIST and sparse otherwise. Rows without entries are left out."""
+    file, source = raw / file_name(name), SOURCES[name]
+    if name == 'Fashion-MNIST':
+        with gzip.open(file) as f:
+            X = np.frombuffer(f.read(), np.uint8, offset=16).reshape(-1, 784)
+    elif name == 'Enron':                               # three numbers in the header, then lines "document word count"
+        with gzip.open(file, 'rt') as f:
+            documents, words, _ = (int(f.readline()) for _ in range(3))
+            entries = np.loadtxt(f, dtype=np.int64)
+        X = sparse.csr_matrix((entries[:, 2].astype(float), (entries[:, 0] - 1, entries[:, 1] - 1)), (documents, words))
+    elif name == 'protein':                             # the file has blanks after some of the colons
+        with bz2.open(file, 'rt') as f:
+            pairs = [[field.split(':') for field in re.sub(r':\s+', ':', line).split()[1:]] for line in f]
+        X = sparse_rows([[(int(j) - 1, float(x)) for j, x in row] for row in pairs])
+    elif name == 'sector':                              # lines "document label word count word count ..."
+        with bz2.open(file, 'rt') as f:
+            fields = [line.split()[2:] for line in f]
+        X = sparse_rows([[(int(j), float(x)) for j, x in zip(row[::2], row[1::2])] for row in fields])
+        X.sum_duplicates()
+    else:
+        X = sparse.csr_matrix(load_svmlight_file(str(file))[0])
+    assert X.shape[0] == source['rows'], f'{name}: {X.shape[0]} rows instead of {source["rows"]}'
+    if source['empty_rows']:
+        X = X[np.flatnonzero(X.getnnz(axis=1) > 0)]
+    return X
+
+
+def standardize(X):
+    """Leaves out constant features and gives the others mean zero and variance one"""
+    X = X[:, X.std(axis=0) > 0]
+    return (X - X.mean(axis=0)) / X.std(axis=0)
+
+
+def unit_rows(X):
+    lengths = np.sqrt(np.asarray(X.multiply(X).sum(axis=1)).ravel())
+    return sparse.csr_matrix(sparse.diags(1. / lengths) @ X)
+
+
+def dense_features(name, raw=RAW):
+    X = load(name, raw)
+    return X.toarray() if sparse.issparse(X) else X.astype(float)

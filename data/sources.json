@@ -1,0 +1,194 @@
+{
+  "phishing": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/phishing",
+    "bytes": 3620168,
+    "sha256": "0cf66ef36604c393da9359b2e5d894a2df8aee31fd184633cefa138add2ef08a",
+    "rows": 11055,
+    "empty_rows": 0
+  },
+  "mushrooms": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/mushrooms",
+    "bytes": 879712,
+    "sha256": "f39a4eb628dc61a7d43760815b061c9e497aa728ce1ad8bde57a09ef6043b538",
+    "rows": 8124,
+    "empty_rows": 0
+  },
+  "skin_nonskin": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/skin_nonskin",
+    "bytes": 4626103,
+    "sha256": "914f83d1578d63fe84c27465d2e6a49a0442e95c5bf7cf824fed3ace3a81b10a",
+    "rows": 245057,
+    "empty_rows": 0
+  },
+  "gisette": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/gisette_scale.bz2",
+    "bytes": 21902461,
+    "sha256": "26d95cd35c9c51d1b25f5741dc95c0482278aab85a90f1920aa6152616b23d41",
+    "rows": 6000,
+    "empty_rows": 0
+  },
+  "shuttle": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/shuttle.scale",
+    "bytes": 4646206,
+    "sha256": "f9f8ba4159949a451d11f625085c92065e72cce657e7df0633de3aa45ecbc9ba",
+    "rows": 43500,
+    "empty_rows": 0
+  },
+  "connect-4": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/connect-4",
+    "bytes": 14744061,
+    "sha256": "6fd5ca7fb3d027ab19412a3ee4af7f9198a699064bc478cfc915b208a7addcac",
+    "rows": 67557,
+    "empty_rows": 0
+  },
+  "poker": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/poker.bz2",
+    "bytes": 102541,
+    "sha256": "1fb552c08a22d66a760d75af2e829eac2d3d859bef2bd6bac480c0f463be259d",
+    "rows": 25010,
+    "empty_rows": 0
+  },
+  "cadata": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/cadata",
+    "bytes": 4809120,
+    "sha256": "4b98406f0239b753384ebb477f90ab0621d287108a408743181f12395bf5ae05",
+    "rows": 20640,
+    "empty_rows": 0
+  },
+  "cpusmall": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/cpusmall",
+    "bytes": 700335,
+    "sha256": "2b58ea931ae37dfede75e45e15b8f797eee01f229f2c8c66b70f820a55a65eab",
+    "rows": 8192,
+    "empty_rows": 0
+  },
+  "Fashion-MNIST": {
+    "panels": "AB",
+    "url": "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/train-images-idx3-ubyte.gz",
+    "bytes": 26421880,
+    "sha256": "3aede38d61863908ad78613f6a32ed271626dd12800ba2636569512369268a84",
+    "rows": 60000,
+    "empty_rows": 0
+  },
+  "E2006-tfidf": {
+    "panels": "AB",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/regression/E2006.train.bz2",
+    "bytes": 188848529,
+    "sha256": "944066984ed3b6c9c3b137a4968afead81dc80f6b77f16f1988b0ecb591c4683",
+    "rows": 16087,
+    "empty_rows": 0
+  },
+  "Enron": {
+    "panels": "AB",
+    "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/bag-of-words/docword.enron.txt.gz",
+    "bytes": 12313965,
+    "sha256": "bc8b51ddb8329b04f0777266fb076585db9f93808b1214b76ca2bc9c472567c0",
+    "rows": 39861,
+    "empty_rows": 0
+  },
+  "USPS": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/usps.bz2",
+    "bytes": 6579383,
+    "sha256": "3771e9dd6ba685185f89867b6e249233dd74652389f263963b3b741e994b034f",
+    "rows": 7291,
+    "empty_rows": 0
+  },
+  "ALOI": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/aloi.bz2",
+    "bytes": 1163458,
+    "sha256": "ae9bd8c6a7ebf9bd872d4257369fa7dd15d3fae7627f5eb7b9ed9709cc513158",
+    "rows": 108000,
+    "empty_rows": 0
+  },
+  "letter": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/letter.scale",
+    "bytes": 2630396,
+    "sha256": "ce2c7df15cc5742dc4382d59079181c97c21e0beaa0af53c84cc5745c69f1020",
+    "rows": 15000,
+    "empty_rows": 0
+  },
+  "pendigits": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/pendigits",
+    "bytes": 589457,
+    "sha256": "6e8a2f318a24d97d26a9c381642621dc955fed73ec44c4d417bd7afbb47ed67c",
+    "rows": 7494,
+    "empty_rows": 0
+  },
+  "Sensorless": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/Sensorless",
+    "bytes": 33518585,
+    "sha256": "03f5c17167d8954bdb2c52d75edd10aed5bdc36dd5a79d30f11afda8353976dd",
+    "rows": 58509,
+    "empty_rows": 0
+  },
+  "covtype": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/covtype.libsvm.binary.scale.bz2",
+    "bytes": 8216081,
+    "sha256": "68d6c54c1f7f5380b2f9eb652471522fef8a5ac255c4a0e3b2096428241ad799",
+    "rows": 581012,
+    "empty_rows": 0
+  },
+  "ijcnn1": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/ijcnn1.bz2",
+    "bytes": 1398220,
+    "sha256": "450dee8470b168e47b9fae1fc160396b8a809c675737837fce3acd51dcdc0481",
+    "rows": 49990,
+    "empty_rows": 0
+  },
+  "cod-rna": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/cod-rna",
+    "bytes": 4667176,
+    "sha256": "65b7cc0689fc29bba5db8b50fab0b6446d985f4bf8f6f5dd474f7df8b2f1ab6c",
+    "rows": 59535,
+    "empty_rows": 0
+  },
+  "protein": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/protein.bz2",
+    "bytes": 2449420,
+    "sha256": "2defdb342ea73d4596015e8bc20312ab3073b5a41deaa7836cc3fc312acd132e",
+    "rows": 17766,
+    "empty_rows": 0
+  },
+  "SensIT vehicle": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/vehicle/combined_scale.bz2",
+    "bytes": 27648164,
+    "sha256": "b6ce6675dcb59ac00eac776699be13aed469051d306249bf52fb8a9c51384d50",
+    "rows": 78823,
+    "empty_rows": 0
+  },
+  "news20.binary": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/news20.binary.bz2",
+    "bytes": 26779006,
+    "sha256": "2659afadb07f109afb57a7fc1ebc13b12581284fadab05b986a25c7d00690b69",
+    "rows": 19996,
+    "empty_rows": 42
+  },
+  "sector": {
+    "panels": "C",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/multiclass/sector/sector.bz2",
+    "bytes": 1762353,
+    "sha256": "49255f113ec6ec51d1e93a3d031673f01a2a2236b85f7e6f224be94f384cc594",
+    "rows": 6412,
+    "empty_rows": 0
+  }
+}
