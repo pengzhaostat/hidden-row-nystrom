@@ -1,6 +1,6 @@
-"""The three figures of the paper as PDF files, from the result files.
+"""The four figures of the paper as PDF files, from the result files.
 
-    python -m analysis.figures FOLDER               writes rates.pdf, products.pdf and gaps.pdf
+    python -m analysis.figures FOLDER               writes typical.pdf, rates.pdf, products.pdf and gaps.pdf
 
 The text is in Arial, or in the next font of the list below if Arial is not installed.
 """
@@ -18,7 +18,7 @@ from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import FixedFormatter, FixedLocator, NullFormatter, NullLocator  # noqa: E402
 
 from analysis.estimates import (MATCHED, ORDINARY, PASSES, SMALLEST_LOSS, UNIT, decay_groups, known_spectrum, limits,  # noqa: E402
-                                one_pass_conditions, product_losses, single, spectra)
+                                main_run, one_pass_conditions, product_losses, single, spectra, typical_matrix)
 
 INK, MUTED = '#222222', '#6B6B6B'
 ORANGE, BLUE, GREEN = '#D55E00', '#0072B2', '#009E73'                   # jackknife, unit equation, size-matched equation
@@ -62,6 +62,33 @@ def finish(fig, entries, space, column_space, handle_length):
 
 
 # Figures ------------------------------------------------------------------------------------------------------------------------
+
+def typical():
+    """The 20 leading eigenvalues of one kernel matrix after one pass: means of the estimates, and the estimates divided by the true
+    eigenvalues with their mean and the range from the 5 to the 95 percent quantile"""
+    matrix, index = typical_matrix(), np.arange(1, 21)
+    theta, estimates = main_run(1)['theta'][matrix, :20], main_run(1)['estimates'][matrix]
+    fig, axes = plt.subplots(1, 2, figsize=(5.8, 1.9), gridspec_kw=dict(width_ratios=(1, 1.35)))
+    axes[0].plot(index, theta, color=MUTED, lw=.9)
+    for method, color in ((ORDINARY, INK), (MATCHED, GREEN)):
+        axes[0].plot(index, estimates[:, method].mean(0), color=color, marker=MARKER[color], ms=SIZE[color] - .5, lw=0, clip_on=False)
+    scales(axes[0], '(a) mean estimates', 'index $i$', x='linear')
+    axes[0].set_ylabel('eigenvalue')
+    axes[1].axhline(1, color=MUTED, lw=.6)
+    for method, color in ((ORDINARY, INK), (UNIT, BLUE), (MATCHED, GREEN)):
+        ratio = estimates[:, method] / theta
+        axes[1].fill_between(index, *np.quantile(ratio, (.05, .95), axis=0), color=color, alpha=.15, lw=0)
+        axes[1].plot(index, ratio.mean(0), color=color, marker=MARKER[color], ms=SIZE[color] - .3, clip_on=False)
+    scales(axes[1], '(b) estimate divided by the true eigenvalue', 'index $i$', x='linear', y='linear')
+    axes[1].set_ylabel('ratio')
+    axes[1].set_ylim(0, 1.5)
+    for ax in axes:
+        ticks(ax.xaxis, (1, 5, 10, 15, 20))
+        ax.set_xlim(.4, 20.4)
+    entries = [Line2D([], [], color=MUTED, lw=.9, label='true eigenvalue'), entry(INK, 'ordinary Nyström'),
+               entry(BLUE, 'unit equation'), entry(GREEN, 'size-matched equation')]
+    return finish(fig, entries, 1.6, 1.6, 2.2)
+
 
 def rates():
     """Error ratio of the largest eigenvalue against the width for three known spectra, with bars of two standard errors.
@@ -150,7 +177,8 @@ def gaps():
     return finish(fig, [entry(BLUE, 'unit equation'), entry(GREEN, 'size-matched equation')], 1.6, 1.8, 2.)
 
 
-FIGURES = {'rates': rates, 'products': products, 'gaps': gaps}
+FIGURES = {'typical': typical, 'rates': rates, 'products': products, 'gaps': gaps}
+CROPPED = {'typical': dict(bbox_inches='tight', pad_inches=.02)}        # the paper has this figure without the outer margin
 
 
 def write(folder, names=tuple(FIGURES), kind='pdf', **options):
@@ -159,7 +187,8 @@ def write(folder, names=tuple(FIGURES), kind='pdf', **options):
     with matplotlib.rc_context(STYLE):
         for name in names:
             fig = FIGURES[name]()
-            fig.savefig(folder / f'{name}.{kind}', metadata={'CreationDate': None} if kind == 'pdf' else None, **options)
+            fig.savefig(folder / f'{name}.{kind}', metadata={'CreationDate': None} if kind == 'pdf' else None,
+                        **CROPPED.get(name, {}), **options)
             plt.close(fig)
 
 

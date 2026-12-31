@@ -115,6 +115,17 @@ def root_mean(loss):
     return np.sqrt(loss.mean(tuple(range(loss.ndim - 1))))
 
 
+def typical_matrix():
+    """Number of the kernel matrix that is closest to the median after one pass, for lists of ten eigenvalues.
+
+    The 186 matrices are ranked by the ordinary loss and by the loss ratios of the two equations. The largest distance of these three
+    ranks from the middle rank is smallest for this matrix."""
+    loss, numbers = mean_losses(1)[:, LENGTHS.index(10)], np.flatnonzero(is_kernel())
+    values = np.c_[loss[:, ORDINARY], loss[:, [UNIT, MATCHED]] / loss[:, [ORDINARY]]][numbers]
+    ranks = values.argsort(0).argsort(0)
+    return int(numbers[np.abs(ranks - (len(numbers) - 1) / 2).max(1).argmin()])
+
+
 def decay_groups():
     """The groups of the figure with the number of products. Each is an array matrices x lengths."""
     x = np.array([[a[95] / a[k - 1] for k in LENGTHS] for a in spectra()])

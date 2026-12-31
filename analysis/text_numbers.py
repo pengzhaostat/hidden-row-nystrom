@@ -11,7 +11,7 @@ import numpy as np
 from analysis.estimates import (JACKKNIFE, LENGTHS, MATCHED, ORDINARY, PASSES, SMALLEST_LOSS, UNIT, bracket_losses, cutoff_losses,
                                 decay_groups, is_kernel, known_spectrum, limits, main_losses, main_run, matrix_sets, mean_losses,
                                 one_pass_conditions, pooled, product_losses, read, single, spectra, spectral_quantities,
-                                third_losses)
+                                third_losses, typical_matrix)
 from analysis.tables import LARGE, large_losses, with_published
 from experiments.common import DATA, PANELS
 
@@ -43,6 +43,12 @@ def pooled_sets(q):
 # Sections of the paper ------------------------------------------------------------------------------------------------------------
 
 def introduction():
+    matrix = typical_matrix()
+    mean = 100 * main_run(1)['estimates'][matrix].mean(0) / main_run(1)['theta'][matrix, :20]
+    yield '88', mean[ORDINARY, 0], 'figure of a typical matrix: mean ordinary value of the largest eigenvalue, percent of the true value'
+    yield '38', mean[ORDINARY, 19], '   of the twentieth'
+    yield 'at most 9', np.abs(mean[[UNIT, MATCHED]] - 100).max(), (
+        '   "close to the true values": largest distance of a mean of the two equations from the true value, percent')
     loss = product_losses()
     better = loss[1, 48][..., 2] < loss[1, 192][..., 0]
     yield '536', better.sum(), '"often": one pass, size matching with 48 columns better than ordinary Nyström with 192'

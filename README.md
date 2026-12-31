@@ -89,18 +89,19 @@ versions behind the paper. All commands run in the main folder of the repository
     python reproduce.py
 
 This takes about ten seconds. The program reads the stored estimates in `results/`, writes the four
-tables, the three figures and the numbers of the text to `output/`, and compares them with the
+tables, the four figures and the numbers of the text to `output/`, and compares them with the
 copies from the paper in `paper/`. It ends with an error code if a table or a number differs. The
 layout of a figure can change slightly with another version of Matplotlib or another font.
 
 | Item | Contents | Result files |
 |---|---|---|
-| Figure 1 | errors against the width for three known spectra, and the limits for one pass | `rates_q1_a1.5`, `rates_q2_a1.2`, `ties_m*` |
+| Figure 1 | twenty eigenvalues of a typical kernel matrix after one pass | `comparison_q1` |
+| Figure 2 | errors against the width for three known spectra, and the limits for one pass | `rates_q1_a1.5`, `rates_q2_a1.2`, `ties_m*` |
 | Table 1 | pooled losses for one to four passes | `comparison_q*`, `third_q*` |
-| Figure 2 | error against the number of products | `comparison_q1`, `comparison_q2`, `products_*` |
+| Figure 3 | error against the number of products | `comparison_q1`, `comparison_q2`, `products_*` |
 | Table 2 | large kernel matrices | `large_*`, `ritz_*` |
 | Table 3 | three published one-pass estimates | `comparison_q1`, `published_q1` |
-| Figure 3 | error against the scaled gap | `comparison_q1`, `comparison_q2` |
+| Figure 4 | error against the scaled gap | `comparison_q1`, `comparison_q2` |
 | Table 4 (journal version: Table SM1) | ablation: other cutoffs and other brackets | `cutoffs_q*`, `brackets_q*` |
 | Text | exponential spectrum, accuracy in double precision | `rates_q1_exp`, `precision` |
 
