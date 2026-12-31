@@ -1,4 +1,4 @@
-"""Size-matched equation with other brackets [1/c, c] for the multiplier. The paper uses c = 2.
+"""Size-matched equation with other brackets: the root is sought between t_c and t_(1/c). The paper uses c = 2.
 
     python -m experiments.brackets 1 2 3 4          writes brackets_q1.npz, ..., brackets_q4.npz
 
@@ -13,7 +13,7 @@ import numpy as np
 from experiments.common import (TARGETS, WIDTH, command_line, diagonal_sketch, gaussian_start, parallel, save, spectrum,
                                 test_matrices)
 
-BRACKETS = (1.5, 2.0, 3.0, 4.0, 8.0)
+BRACKETS = (1.5, 2.0, 3.0)
 
 
 def one_matrix(job):

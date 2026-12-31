@@ -1,8 +1,12 @@
-"""The 24 public data sets of data/sources.json, as matrices with one row for each example. Labels are not used."""
+"""The 30 public data sets of data/sources.json, as matrices with one row for each example. Labels are not used."""
 import bz2
 import gzip
+import io
 import json
 import re
+import tarfile
+import zipfile
+from urllib.parse import unquote
 
 import numpy as np
 from scipy import sparse
@@ -16,7 +20,9 @@ TEXT = ('E2006-tfidf', 'Enron', 'news20.binary', 'sector')      # sparse data th
 
 
 def file_name(name):
-    return SOURCES[name]['url'].rsplit('/', 1)[1]
+    """The name in the address, or the name in data/sources.json if two data sets have the same one"""
+    source = SOURCES[name]
+    return source.get('file', unquote(source['url'].rsplit('/', 1)[1]))
 
 
 def sparse_rows(rows):
@@ -27,9 +33,10 @@ def sparse_rows(rows):
 
 
 def load(name, raw=RAW):
-    """The feature matrix of a data set, dense for Fashion-MNIST and sparse otherwise. Rows without entries are left out."""
+    """The feature matrix of a data set, sparse if the file is in the LIBSVM format or has word counts, and dense otherwise.
+    Rows without entries are left out, except in w8a."""
     file, source = raw / file_name(name), SOURCES[name]
-    if name == 'Fashion-MNIST':
+    if name in ('MNIST', 'Fashion-MNIST'):
         with gzip.open(file) as f:
             X = np.frombuffer(f.read(), np.uint8, offset=16).reshape(-1, 784)
     elif name == 'Enron':                               # three numbers in the header, then lines "document word count"
@@ -46,10 +53,19 @@ def load(name, raw=RAW):
             fields = [line.split()[2:] for line in f]
         X = sparse_rows([[(int(j), float(x)) for j, x in zip(row[::2], row[1::2])] for row in fields])
         X.sum_duplicates()
+    elif name == 'HAR':                                 # training and test examples
+        with zipfile.ZipFile(file) as outer, zipfile.ZipFile(io.BytesIO(outer.read('UCI HAR Dataset.zip'))) as inner:
+            X = np.concatenate([np.loadtxt(io.BytesIO(inner.read(f'UCI HAR Dataset/{part}/X_{part}.txt'))) for part in ('train', 'test')])
+    elif name == 'Twitter':                             # the last column is the response
+        with zipfile.ZipFile(file) as outer, tarfile.open(fileobj=io.BytesIO(outer.read('regression.tar.gz'))) as inner:
+            X = np.loadtxt(inner.extractfile('./regression/Twitter/Twitter.data'), delimiter=',')[:, :-1]
+    elif name == 'MiniBooNE':                           # the first line has the numbers of examples in the two classes
+        with zipfile.ZipFile(file) as outer:
+            X = np.loadtxt(io.BytesIO(outer.read('MiniBooNE_PID.txt')), skiprows=1)
     else:
         X = sparse.csr_matrix(load_svmlight_file(str(file))[0])
     assert X.shape[0] == source['rows'], f'{name}: {X.shape[0]} rows instead of {source["rows"]}'
-    if source['empty_rows']:
+    if source['empty_rows'] and name != 'w8a':
         X = X[np.flatnonzero(X.getnnz(axis=1) > 0)]
     return X
 

@@ -3,14 +3,14 @@
     python -m experiments.products                  writes products_q1_m96.npz, _q1_m144, _q1_m192, _q3_m48 and _q4_m48
 
 The settings with 48 columns and one or two passes are those of experiments/comparison.py. Each file has the array
-    loss    matrices x ranks x starts x methods (ordinary, unit, size-matched)
+    loss    matrices x list lengths x starts x methods (ordinary, unit, size-matched)
 The jackknife is not computed here.
 """
 import time
 
 import numpy as np
 
-from analysis.estimates import RANKS, losses
+from analysis.estimates import LENGTHS, losses
 from experiments.common import TARGETS, command_line, diagonal_sketch, gaussian_start, parallel, save, spectrum, test_matrices
 
 SETTINGS = ((1, 96), (1, 144), (1, 192), (3, 48), (4, 48))          # passes, columns
@@ -18,7 +18,7 @@ METHODS = ('ordinary', 'unit', 'matched')
 
 
 def one_matrix(job):
-    """ranks x starts x methods"""
+    """list lengths x starts x methods"""
     panel, number, name, q, m, starts = job
     a = spectrum(panel, name)
     estimates = np.empty((starts, len(METHODS), TARGETS))
@@ -38,7 +38,7 @@ def main():
         tic = time.time()
         loss = np.array(parallel(one_matrix, [(*matrix, q, m, args.starts) for matrix in names], args.workers, chunksize=2))
         save(args.out, f'products_q{q}_m{m}.npz', group=[x[0] for x in names], name=[x[2] for x in names], loss=loss,
-             ranks=RANKS, methods=METHODS, passes=q, width=m)
+             lengths=LENGTHS, methods=METHODS, passes=q, width=m)
         print(f'q={q}, {m} columns: {len(names)} matrices, {args.starts} starts, {time.time() - tic:.0f} s', flush=True)
 
 

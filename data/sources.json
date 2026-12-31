@@ -190,5 +190,54 @@
     "sha256": "49255f113ec6ec51d1e93a3d031673f01a2a2236b85f7e6f224be94f384cc594",
     "rows": 6412,
     "empty_rows": 0
+  },
+  "a9a": {
+    "panels": "E",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/a9a",
+    "bytes": 2329875,
+    "sha256": "f5d5ffd8d865ff41328e7ee043e4b020816914ff6843ff15b98905ddbedce906",
+    "rows": 32561,
+    "empty_rows": 0
+  },
+  "w8a": {
+    "panels": "E",
+    "url": "https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary/w8a",
+    "bytes": 3478238,
+    "sha256": "6a9fa8fd5f524303240a5db07d4b3d4a51e8b7b4b20a914105d8e3e8c81640f2",
+    "rows": 49749,
+    "empty_rows": 4203
+  },
+  "MNIST": {
+    "panels": "E",
+    "url": "https://ossci-datasets.s3.amazonaws.com/mnist/train-images-idx3-ubyte.gz",
+    "bytes": 9912422,
+    "sha256": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+    "rows": 60000,
+    "empty_rows": 0,
+    "file": "mnist-train-images-idx3-ubyte.gz"
+  },
+  "HAR": {
+    "panels": "E",
+    "url": "https://archive.ics.uci.edu/static/public/240/human%2Bactivity%2Brecognition%2Busing%2Bsmartphones.zip",
+    "bytes": 61005872,
+    "sha256": "c00b803081a5c797cd5e4b83700a9810b38d53d9d84e01917e090e1fdbc81031",
+    "rows": 10299,
+    "empty_rows": 0
+  },
+  "Twitter": {
+    "panels": "E",
+    "url": "https://archive.ics.uci.edu/static/public/248/buzz%2Bin%2Bsocial%2Bmedia.zip",
+    "bytes": 34912961,
+    "sha256": "d5ba61636269b8b6bb4130990cd17067e427c44fee51e04356d0a99ff15ab3ad",
+    "rows": 583250,
+    "empty_rows": 0
+  },
+  "MiniBooNE": {
+    "panels": "E",
+    "url": "https://archive.ics.uci.edu/static/public/199/miniboone%2Bparticle%2Bidentification.zip",
+    "bytes": 26923817,
+    "sha256": "af4573ca81797ca1c5bfc623f0fdf26ed07e626e2717c322224f96e8795f8752",
+    "rows": 130064,
+    "empty_rows": 0
   }
 }

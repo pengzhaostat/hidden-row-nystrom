@@ -4,11 +4,11 @@
 
 For one start of each case, the ten leading ordinary, unit and size-matched values are computed twice: with hidden_row.py, and from
 the definitions of the paper with the columns of K = [Omega, A Omega, ...] and 250 digits. The file has for every case
-    relative_gap      (ell_i - ell_(i+1)) / ell_i for the ten values
+    relative_gap      10 x 2: (ell_i - ell_(i+1)) / ell_i and (ell_i - ell_(i+2)) / ell_i for the ten values
     missing           relative error of the ordinary value
     difference        10 x 3: difference of the two computations divided by the eigenvalue
     smallest_block    smallest singular value of the blocks B_l of the Lanczos recurrence, divided by the largest eigenvalue
-Needs mpmath and gmpy2. About eight minutes with six processes.
+Needs mpmath and gmpy2. About six minutes with seven processes.
 """
 import time
 
@@ -17,6 +17,7 @@ import mpmath as mp
 import numpy as np
 
 from experiments.common import WIDTH, command_line, diagonal_sketch, gaussian_start, parallel, save, spectrum, test_matrices
+from hidden_row import TIE
 
 DIGITS, TARGETS = 250, 10
 gmpy2.get_context().precision = 1000
@@ -83,10 +84,18 @@ def exact_values(a, Omega, q):
             for s in range(N):
                 matrix[r, s] = M[r // m + s // m + power][r % m][s % m]
     ell, c = nystrom_pairs(C, T)
+    tolerance = TIE * np.finfo(float).eps * a.sum()         # for equal values, as in diagonal_sketch
     Sc = [[mp.fsum(S[r, s] * vector[s] for s in range(N)) for r in range(N)] for vector in c]
+
+    def equal(k):
+        return ell[k] - ell[k + 1] <= tolerance
+
     out = []
     for i in range(TARGETS):
-        lower = range(i + 1, N)
+        if equal(i) or (i > 0 and equal(i - 1)):            # a repeated value is not corrected
+            out.append([ell[i]] * 3)
+            continue
+        lower = range(i + 1 if equal(i + 1) else i + 2, N)  # the next lower pair is left out if it is unique
         d = {k: 1 / (ell[i] - ell[k]) for k in lower}
         # coefficients of S1, S2, S3 in powers of t. S3 = tr P(t) W S W P(t)' with W = sum_k d_k c_k c_k'
         s1, s2, s3 = ([mp.mpf(0)] * (2 * q - 1) for _ in range(3))
@@ -133,11 +142,12 @@ def one_case(job):
     double = np.array([sketch.ordinary(TARGETS), [sketch.unit(i) for i in range(TARGETS)],
                        [sketch.matched(i) for i in range(TARGETS)]]).T
     exact = exact_values(a, Omega, q)
-    theta, ordinary = np.sort(a)[::-1][:TARGETS], sketch.ordinary(TARGETS + 1)
+    theta, ordinary = np.sort(a)[::-1][:TARGETS], sketch.ordinary(TARGETS + 2)
+    gap = np.transpose([1 - ordinary[k:TARGETS + k] / ordinary[:TARGETS] for k in (1, 2)])
     block = min((np.linalg.svd(B, compute_uv=False)[-1] for B in sketch.B), default=np.nan) / a.max()
     missing = [float(mp.mpf(float(t)) - x[0]) / t for t, x in zip(theta, exact)]
     difference = [[abs(float(mp.mpf(float(y)) - x)) / t for y, x in zip(*rows)] for t, *rows in zip(theta, double, exact)]
-    return block, (ordinary[:-1] - ordinary[1:]) / ordinary[:-1], missing, difference
+    return block, gap, missing, difference
 
 
 def main():

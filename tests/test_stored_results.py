@@ -8,9 +8,9 @@ import importlib.util
 import numpy as np
 import pytest
 
-from analysis.estimates import read, single
-from experiments import brackets, comparison, onepass, pairs, products, published, rates, spread, ties
-from experiments.common import TARGETS, WIDTH, gaussian_start, spectrum, test_matrices
+from analysis.estimates import MATCHED, ORDINARY, UNIT, main_losses, read
+from experiments import brackets, comparison, cutoffs, products, published, rates, ties
+from experiments.common import TARGETS, THIRD_GROUP, WIDTH, gaussian_start, spectrum, test_matrices
 from matrices.sources import RAW, file_name
 
 NAMES = test_matrices()
@@ -26,18 +26,17 @@ def agree(new, old, scale=1., tolerance=1e-6):
 
 
 @pytest.mark.parametrize('q', (1, 2, 3, 4))
-def test_main_comparison(q):
-    z = read(f'comparison_q{q}.npz')
-    for k in SOME:
-        panel, number, name = NAMES[k]
+@pytest.mark.parametrize('run, names', (('comparison', NAMES), ('third', test_matrices(THIRD_GROUP))))
+def test_main_comparison(q, run, names):
+    z = read(f'{run}_q{q}.npz')
+    for k in range(0, len(names), 30):
+        panel, number, name = names[k]
         assert (z['group'][k], z['name'][k]) == (panel, name)
         a = spectrum(panel, name)
         for s in (0, 63):
-            estimates, multiplier, gap = comparison.one_start(a, gaussian_start(len(a), WIDTH[q], panel, number, q, s), q)
+            estimates, gap = comparison.one_start(a, gaussian_start(len(a), WIDTH[q], panel, number, q, s), q)
             agree(estimates, z['estimates'][k, s], a[0])
             agree(gap, z['gap'][k, s], a[0])
-            wide = gap > 1e-6 * a[0]                                    # the multiplier is defined by a quotient of small numbers
-            agree(multiplier[wide], z['multiplier'][k, s][wide], tolerance=1e-4)
 
 
 @pytest.mark.parametrize('q, m', products.SETTINGS)
@@ -46,6 +45,16 @@ def test_products(q, m):
     for k in SOME[::2]:
         old = z['loss'][k][:, :1]
         agree(products.one_matrix((*NAMES[k], q, m, 1)) / old.max(), old / old.max(), tolerance=1e-6)
+
+
+@pytest.mark.parametrize('q', (1, 2, 3, 4))
+def test_other_cutoffs(q):
+    loss = read(f'cutoffs_q{q}.npz')['loss']
+    for k in SOME:
+        old = loss[k][:, :1]
+        agree(cutoffs.one_matrix((*NAMES[k], q, 1)) / old.max(), old / old.max(), tolerance=1e-6)
+    default = loss[:len(NAMES)][..., [0, 3, 4]]                         # ordinary, and both equations with i_1 = i + 1
+    assert np.allclose(default, main_losses(q)[..., [ORDINARY, UNIT, MATCHED]], rtol=1e-9, atol=1e-20)
 
 
 def test_published_estimates():
@@ -64,54 +73,20 @@ def test_brackets(q):
         agree(matched, z['matched'][k, :1], theta[0])
 
 
-@pytest.mark.parametrize('q', (1, 2, 3, 4))
-def test_spread(q):
-    z, separated = read(f'spread_q{q}.npz'), single(q).separated
-    assert (z['separated'] == separated).all()
-    for k in np.flatnonzero(separated.any(1))[::25]:
-        targets = np.flatnonzero(separated[k])
-        new = spread.some_starts((*NAMES[k], q, (0, 1), targets))
-        for part, name in enumerate(('spread', 'matched_spread')):
-            old = z[name][k, :2][:, targets]
-            agree(new[..., part] / old, np.ones(old.shape), tolerance=1e-4)
-
-
 @pytest.mark.parametrize('design', rates.DESIGNS)
 def test_known_spectra(design):
     z = read(f'rates_{design}.npz')
     for m in (16, 32):
         for s in (0, 1):
-            new, old = np.array(rates.one_start((design, m, s))), z[f'm{m}'][s]
-            agree(new[:4], old[:4], old[0], tolerance=1e-9)
-            agree(new[4:6] / old[4:6], np.ones(2), tolerance=1e-6)
-            agree(new[6], old[6], tolerance=1e-5)
+            agree(rates.one_start((design, m, s)), z[f'm{m}'][s], z[f'm{m}'][s, 0], tolerance=1e-9)
 
 
-@pytest.mark.parametrize('design', onepass.DESIGNS)
-def test_one_pass_constant(design):
-    z = read('onepass.npz')
-    for m in (32, 96):
-        agree(onepass.one_block((design, m, 0, 2)), z[f'{design}_m{m}'][:2], tolerance=1e-9)
-        agree(onepass.population(design, m), z[f'{design}_m{m}_population'], tolerance=1e-12)
-
-
-@pytest.mark.parametrize('design', pairs.DESIGNS)
-def test_two_close_eigenvalues(design):
-    distance, kappa = pairs.distance_unit(design, workers=2)
-    for x in pairs.DESIGNS[design][3]:
-        z = read(f'pairs_{design}_x{x:g}.npz')
-        agree([distance / z['distance_unit'], kappa / z['spread']], [1, 1], tolerance=1e-7)
-        old = z['errors'][:3]
-        agree([pairs.one_start((design, x, s, float(z['distance_unit']))) for s in range(3)], old, np.abs(old).max(), 1e-4)
-
-
-@pytest.mark.parametrize('m', (16, 64, 256))
-def test_two_equal_eigenvalues(m):
+@pytest.mark.parametrize('m', (32, 128, 512))
+def test_three_equal_eigenvalues(m):
     z = read(f'ties_m{m}.npz')
     for k in (0, 1):
-        new, old = np.array(ties.one_sketch((m, k, 3))), z['values'][k, :3]
-        agree(new[:, :3], old[:, :3], np.abs(old[0, :3]).max(), 1e-9)
-        agree(new[:, 3:], old[:, 3:], np.abs(old[:, 3:]).max(), 1e-6)
+        old = z['errors'][k, :3]
+        agree(ties.one_sketch((m, k, 3)), old, np.abs(old).max(), 1e-6)
 
 
 @pytest.mark.skipif(importlib.util.find_spec('gmpy2') is None or importlib.util.find_spec('mpmath') is None,

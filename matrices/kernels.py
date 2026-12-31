@@ -1,9 +1,10 @@
-"""Eigenvalues of the 186 kernel matrices of the panels A, B and C, from the data sets in data/raw.
+"""Eigenvalues of the 216 kernel matrices of the panels A, B, C and E, from the data sets in data/raw.
 
-    python -m matrices.kernels A B C                writes output/data/kernels_A.npz, ..., and compares them with data/
+    python -m matrices.kernels A B C E              writes output/data/kernels_A.npz, ..., and compares them with data/
 
 Rows. Panel A has 5,000 random rows of each of its data sets, and panel B has up to 5,000 of the remaining rows. Panel C uses
-other data sets. Its rows are drawn from those that remain after a first draw of 5,000 rows, which is not used.
+other data sets. Its rows are drawn from those that remain after a first draw of 5,000 rows, which is not used. Panel E has 5,000
+random rows of each of six further data sets.
 Features. Constant features are left out and the others standardized. Text data are scaled to unit rows.
 Kernels. With the distance d of two rows and the medians b1 of d and b2 of d^2 over all pairs of rows:
     exp(-c d^2 / b2) for c = 2, 8, 32, 128,    exp(-d / b1),    and the inner product for text data (cosine).
@@ -23,10 +24,15 @@ from matrices.sources import RAW, SOURCES, TEXT, load, standardize, unit_rows
 
 SAMPLE = 5000
 SEEDS = {'A': (20261701, 638731), 'B': (20261701, 638731), 'C': (20261401, 81456791)}        # first and second draw
+SEED_E = 20261238                                                                           # with the number of the data set
 
 
 def samples(panel):
     """(name, row numbers) for every data set of a panel"""
+    if panel == 'E':
+        for number, name in enumerate(name for name, source in SOURCES.items() if panel in source['panels']):
+            yield name, np.random.default_rng([SEED_E, number]).choice(SOURCES[name]['rows'], SAMPLE, replace=False)
+        return
     first, second = (np.random.default_rng(seed) for seed in SEEDS[panel])
     for name, source in SOURCES.items():
         if panel in source['panels']:
@@ -85,7 +91,7 @@ def panel_spectra(panel, raw):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('panels', nargs='+', choices=('A', 'B', 'C'))
+    parser.add_argument('panels', nargs='+', choices=('A', 'B', 'C', 'E'))
     parser.add_argument('--raw', type=Path, default=RAW, help='folder of the data sets (default: data/raw)')
     parser.add_argument('--out', type=Path, default=ROOT / 'output' / 'data')
     parser.add_argument('--threads', type=int, default=4)

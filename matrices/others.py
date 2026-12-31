@@ -1,6 +1,6 @@
-"""Eigenvalues of the 28 other test matrices (panel D).
+"""Eigenvalues of the 51 other test matrices (panels D and F).
 
-    python -m matrices.others                       writes output/data/matrices_D.npz and compares it with data/
+    python -m matrices.others                       writes output/data/matrices_D.npz and matrices_F.npz, compares them with data/
 
 Synthetic point sets come from scikit-learn, and two real data sets that scikit-learn contains (digits, breast cancer) are used.
 Only the eigenvalues are stored, because a Gaussian start has the same law in every orthonormal basis.
@@ -15,7 +15,7 @@ from sklearn import datasets
 
 from experiments.common import DATA, PANELS, ROOT
 
-SEED, N = 20261228, 1200
+SEED, SEED_F, N = 20261228, [20261238, 100], 1200
 
 
 def standardize(X):
@@ -78,7 +78,7 @@ def preferential_attachment(rng, n, k):
     return adjacency
 
 
-def matrices():
+def panel_D():
     """(name, matrix) or (name, eigenvalues). The order of the random numbers matters."""
     rng, two = np.random.default_rng(SEED), dict(random_state=2)
     j = np.arange(1, N + 1.)
@@ -133,22 +133,102 @@ def matrices():
     yield 'near identity', 1 + 1e-5 * rng.standard_normal(N)
 
 
-def spectra():
+def unit_length(X):
+    return X / np.linalg.norm(X, axis=1)[:, None]
+
+
+def deep_tangent_kernel(X, layers):
+    """Neural tangent kernel of a network with several hidden ReLU layers, for rows of length one"""
+    K = np.clip(X @ X.T, -1, 1)
+    tangent = K.copy()
+    for _ in range(layers):
+        angle = np.arccos(K)
+        K, order0 = np.clip((np.sin(angle) + (np.pi - angle) * K) / np.pi, -1, 1), 1 - angle / np.pi
+        tangent = tangent * order0 + K
+    return tangent
+
+
+def symmetric(edges):
+    """Adjacency matrix of a random graph from its part above the diagonal"""
+    adjacency = np.triu(edges, 1) * 1.
+    return adjacency + adjacency.T
+
+
+def small_world(rng, n, neighbors=4, rewired=.1):
+    """Adjacency matrix of a ring in which every edge gets a random end with a given probability"""
+    adjacency, vertex = np.zeros((n, n)), np.arange(n)
+    for step in range(1, neighbors + 1):
+        moved = rng.random(n) < rewired
+        end = np.where(moved, rng.integers(0, n, n), (vertex + step) % n)
+        adjacency[vertex, end] = adjacency[end, vertex] = 1
+    np.fill_diagonal(adjacency, 0)
+    return adjacency
+
+
+def panel_F():
+    """(name, matrix) or (name, eigenvalues). The order of the random numbers matters."""
+    rng, identity = np.random.default_rng(SEED_F), np.eye(N)
+    j = np.arange(1, N + 1.)
+    line = j / (N + 1)
+    sphere = unit_length(rng.standard_normal((N, 3)))
+    roll = datasets.make_swiss_roll(N, random_state=3)[0]
+    points5 = rng.standard_normal((N, 5))
+    sparse_design = datasets.make_sparse_uncorrelated(N, n_features=30, random_state=3)[0]
+    histograms = rng.dirichlet(.3 * np.ones(50), N)
+    chi_square = np.array([((p - histograms) ** 2 / (p + histograms + 1e-300)).sum(1) for p in histograms])
+    points10 = unit_length(rng.standard_normal((N, 10)))
+    points20 = unit_length(rng.standard_normal((N, 20)))
+    block = np.repeat(np.arange(6), 200)
+    blocks = symmetric(rng.random((N, N)) < np.where(block[:, None] == block, .05, .002))
+    random_graph = symmetric(rng.random((N, N)) < .01)
+    ring = small_world(rng, N)
+    cycle = linalg.expm(-.5 * linalg.circulant(np.r_[2, -1, np.zeros(32), -1]))
+    Z, k = rng.standard_normal((600, 1000)), np.arange(1000.)
+    oscillating_data = Z @ linalg.cholesky(linalg.toeplitz(.95 ** k * np.cos(np.pi * k / 5)) + 1e-10 * np.eye(1000))
+    block_data = rng.standard_normal((600, 1000)) + np.repeat(rng.standard_normal((600, 10)), 100, 1)
+
+    yield 'sphere exp', np.exp(3 * sphere @ sphere.T)
+    yield 'swiss roll matern32', matern_kernel(roll, .5 * median(distances(roll)), 1.5)
+    yield 'inverse multiquadric', 1 / np.sqrt(1 + (distances(points5) / median(distances(points5))) ** 2)
+    yield 'quadratic', (1 + sparse_design @ sparse_design.T / 30) ** 2
+    yield 'histogram intersection', np.array([np.minimum(p, histograms).sum(1) for p in histograms])
+    yield 'chi-square', np.exp(-chi_square / chi_square.mean())
+    yield 'ntk three layers', deep_tangent_kernel(points10, 3)
+    yield 'arccos order zero', 1 - np.arccos(np.clip(points20 @ points20.T, -1, 1)) / np.pi
+    yield 'block model resolvent', linalg.inv(identity + graph_laplacian(blocks))
+    yield 'random graph resolvent', linalg.inv(identity + graph_laplacian(random_graph))
+    yield 'small world resolvent', linalg.inv(identity + graph_laplacian(ring))
+    yield 'torus heat kernel', np.kron(cycle, cycle)
+    yield 'periodic gaussian', linalg.circulant(np.exp(-(np.minimum(j - 1, N - j + 1) / N / .05) ** 2 / 2))
+    yield 'brownian bridge', np.minimum.outer(line, line) - np.outer(line, line)
+    yield 'fractional brownian', (line[:, None] ** 1.4 + line ** 1.4 - np.abs(line[:, None] - line) ** 1.4) / 2
+    yield 'hilbert', 1 / (j[:, None] + j - 1)
+    yield 'oscillating sample cov', oscillating_data.T @ oscillating_data / 600
+    yield 'block sample cov', block_data.T @ block_data / 600
+    yield 'equal spikes', np.r_[10, 10, 10, 5, 5, 5, np.linspace(1, .5, N - 6)]
+    yield 'two clusters', np.r_[1 - 1e-4 * np.arange(10), .5 - 1e-4 * np.arange(10), .2 / np.arange(1, N - 19.) ** .5]
+    yield 'j^-0.8', j ** -.8
+    yield 'j^-1.2', j ** -1.2
+    yield '1/(j+10)', 1 / (j + 10)
+
+
+def spectra(matrices):
     """Eigenvalues in decreasing order. Negative rounding errors are set to zero."""
     return {name: np.maximum(np.sort(M if M.ndim == 1 else linalg.eigvalsh((M + M.T) / 2))[::-1], 0)
-            for name, M in matrices()}
+            for name, M in matrices}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--out', type=Path, default=ROOT / 'output' / 'data')
     args = parser.parse_args()
-    new, stored = spectra(), np.load(DATA / PANELS['D'])
     args.out.mkdir(parents=True, exist_ok=True)
-    np.savez(args.out / PANELS['D'], **new)
-    worst = max(np.abs(new[name] - stored[name]).max() / stored[name][0] for name in new)
-    print(f'{len(new)} matrices, same names and order as in data/: {list(new) == stored.files}, '
-          f'largest difference relative to the largest eigenvalue {worst:.1e}')
+    for panel, matrices in (('D', panel_D()), ('F', panel_F())):
+        new, stored = spectra(matrices), np.load(DATA / PANELS[panel])
+        np.savez(args.out / PANELS[panel], **new)
+        worst = max(np.abs(new[name] - stored[name]).max() / stored[name][0] for name in new)
+        print(f'panel {panel}: {len(new)} matrices, same names and order as in data/: {list(new) == stored.files}, '
+              f'largest difference relative to the largest eigenvalue {worst:.1e}')
 
 
 if __name__ == '__main__':

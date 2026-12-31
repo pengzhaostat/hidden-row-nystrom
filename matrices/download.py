@@ -1,4 +1,4 @@
-"""Download of the 24 public data sets (401 MB) to data/raw.
+"""Download of the 30 public data sets (540 MB) to data/raw.
 
     python -m matrices.download                     all data sets
     python -m matrices.download ijcnn1 cod-rna      only these
