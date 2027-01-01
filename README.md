@@ -9,6 +9,18 @@ matrix. The paper corrects each eigenvalue with a secular equation. The correcti
 sketch and need no further product with the matrix. `hidden_row.py` contains the method. The other
 files reproduce every table, every figure and the numbers in the text.
 
+Figure 1 of the paper shows a typical kernel matrix after one pass. On average, ordinary Nyström
+recovers 88 percent of the largest eigenvalue but only 38 percent of the twentieth, and both
+corrections stay close to the true values.
+
+<img src="paper/figures/typical.png" width="820" alt="Twenty leading eigenvalues of a kernel matrix and their estimates after one pass">
+
+*The 20 leading eigenvalues of a Gaussian kernel matrix of order 5,000 from one pass with $`m=48`$
+columns. (a) Means over 64 starts for ordinary Nyström and the size-matched equation. (b) Means of
+the estimates divided by the true eigenvalue, with the range from the 5th to the 95th percentile.
+Of 186 kernel matrices this one is closest to the median in the error of ordinary Nyström and in the
+error ratios of both equations.*
+
 <img src="paper/figures/products.png" width="820" alt="Error against the number of matrix-vector products">
 
 *Error of the leading eigenvalues against the number of matrix-vector products, for 214 test
@@ -31,8 +43,8 @@ and $\ell_i\le\theta_i$. For a target $i$ let $c_k(t)=[I,tI,\dots,t^{q-1}I]c_k$ 
 $R_i=1/(c_i^\top Sc_i)$, and form the sums over the lower pairs with $k,l>i_1$
 
 ```math
-S_1(t)=\sum_{k>i_1}\frac{|c_k(t)|^2}{\ell_i-\ell_k},\qquad
-S_2(t)=\sum_{k>i_1}\frac{|c_k(t)|^2}{(\ell_i-\ell_k)^2},\qquad
+S_1(t)=\sum_{k>i_1}\frac{\lVert c_k(t)\rVert^2}{\ell_i-\ell_k},\qquad
+S_2(t)=\sum_{k>i_1}\frac{\lVert c_k(t)\rVert^2}{(\ell_i-\ell_k)^2},\qquad
 S_3(t)=\sum_{k,l>i_1}\frac{(c_k^\top Sc_l)\,c_k(t)^\top c_l(t)}{(\ell_i-\ell_k)(\ell_i-\ell_l)}.
 ```
 
@@ -68,13 +80,13 @@ sketch.matched(0, cutoff=2)     # the same if the three largest eigenvalues form
 sketch.gap_quotient(0)          # gap to the next Nyström value divided by the unit correction
 ```
 
-The matrix enters only through the function `V -> A @ V`, which is called once per pass. If $A$ has
+The matrix enters only through the function $V\mapsto AV$, which is called once per pass. If $A$ has
 rank $qm$, the ordinary values are exact and the corrected values are too large.
 `python example.py` compares the estimates on a kernel matrix.
 
 For a single eigenvalue `gap_quotient` helps to choose an equation. In the experiments the
 size-matched equation had the smaller sum of squared relative errors over the cases with a quotient
-above 1, and the unit equation over those with a quotient below 1/2. The rule can fail for equal
+above $1$, and the unit equation over those with a quotient below $1/2$. The rule can fail for equal
 eigenvalues.
 
 ## Installation

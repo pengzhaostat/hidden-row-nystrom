@@ -24,13 +24,15 @@ INK, MUTED = '#222222', '#6B6B6B'
 ORANGE, BLUE, GREEN = '#D55E00', '#0072B2', '#009E73'                   # jackknife, unit equation, size-matched equation
 MARKER = {ORANGE: '^', BLUE: 'o', GREEN: 's', INK: 'D'}
 SIZE = {ORANGE: 3.2, BLUE: 3.2, GREEN: 3.2, INK: 2.7}
+THIN, LINE = 1.15, 1.3                                                  # line widths; one point or more on the journal page
 STYLE = {
     'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Liberation Sans', 'DejaVu Sans'], 'mathtext.fontset': 'cm',
     'font.size': 7.5, 'axes.titlesize': 7.5, 'axes.labelsize': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7,
-    'legend.fontsize': 7, 'legend.frameon': False, 'axes.linewidth': .6, 'axes.edgecolor': INK, 'axes.labelcolor': INK,
-    'text.color': INK, 'xtick.color': INK, 'ytick.color': INK, 'xtick.major.width': .6, 'ytick.major.width': .6,
+    'legend.fontsize': 7, 'legend.frameon': False, 'axes.linewidth': THIN, 'axes.edgecolor': INK, 'axes.labelcolor': INK,
+    'text.color': INK, 'xtick.color': INK, 'ytick.color': INK, 'xtick.major.width': THIN, 'ytick.major.width': THIN,
     'xtick.major.size': 2.6, 'ytick.major.size': 2.6, 'axes.spines.top': False, 'axes.spines.right': False,
-    'lines.linewidth': 1.1, 'pdf.fonttype': 42, 'ps.fonttype': 42}
+    'xtick.minor.width': THIN, 'ytick.minor.width': THIN, 'lines.linewidth': LINE, 'lines.markeredgewidth': THIN,
+    'pdf.fonttype': 42, 'ps.fonttype': 42}
 
 
 # Layout -------------------------------------------------------------------------------------------------------------------------
@@ -50,7 +52,7 @@ def scales(ax, title, xlabel, x='log', y='log'):
 
 def entry(color, label):
     """Legend entry for a line with the marker of its color"""
-    return Line2D([], [], color=color, marker=MARKER[color], ms=SIZE[color], lw=1.1, label=label)
+    return Line2D([], [], color=color, marker=MARKER[color], ms=SIZE[color], lw=LINE, label=label)
 
 
 def finish(fig, entries, space, column_space, handle_length):
@@ -69,12 +71,12 @@ def typical():
     matrix, index = typical_matrix(), np.arange(1, 21)
     theta, estimates = main_run(1)['theta'][matrix, :20], main_run(1)['estimates'][matrix]
     fig, axes = plt.subplots(1, 2, figsize=(5.8, 1.9), gridspec_kw=dict(width_ratios=(1, 1.35)))
-    axes[0].plot(index, theta, color=MUTED, lw=.9)
+    axes[0].plot(index, theta, color=MUTED, lw=THIN)
     for method, color in ((ORDINARY, INK), (MATCHED, GREEN)):
         axes[0].plot(index, estimates[:, method].mean(0), color=color, marker=MARKER[color], ms=SIZE[color] - .5, lw=0, clip_on=False)
     scales(axes[0], '(a) mean estimates', 'index $i$', x='linear')
     axes[0].set_ylabel('eigenvalue')
-    axes[1].axhline(1, color=MUTED, lw=.6)
+    axes[1].axhline(1, color=MUTED, lw=THIN)
     for method, color in ((ORDINARY, INK), (UNIT, BLUE), (MATCHED, GREEN)):
         ratio = estimates[:, method] / theta
         axes[1].fill_between(index, *np.quantile(ratio, (.05, .95), axis=0), color=color, alpha=.15, lw=0)
@@ -85,7 +87,7 @@ def typical():
     for ax in axes:
         ticks(ax.xaxis, (1, 5, 10, 15, 20))
         ax.set_xlim(.4, 20.4)
-    entries = [Line2D([], [], color=MUTED, lw=.9, label='true eigenvalue'), entry(INK, 'ordinary Nyström'),
+    entries = [Line2D([], [], color=MUTED, lw=THIN, label='true eigenvalue'), entry(INK, 'ordinary Nyström'),
                entry(BLUE, 'unit equation'), entry(GREEN, 'size-matched equation')]
     return finish(fig, entries, 1.6, 1.6, 2.2)
 
@@ -94,7 +96,7 @@ def rates():
     """Error ratio of the largest eigenvalue against the width for three known spectra, with bars of two standard errors.
 
     All dashed lines have the slope of 1/m. In (a) they are the limits divided by m, and in (b) and (c) their level has no meaning."""
-    slope = dict(color=MUTED, lw=.8, ls='--', dashes=(3, 2))
+    slope = dict(color=MUTED, lw=THIN, ls='--', dashes=(3, 2))
     fig, axes = plt.subplots(1, 3, figsize=(5.8, 1.95))
     for ax, design, title, widths, guide, levels in zip(
             axes, ('q1_a1.5', 'q2_a1.2', 'ties'),
@@ -102,11 +104,11 @@ def rates():
             ((16, 32, 64, 128), (16, 32, 64, 128), (32, 64, 128, 256, 512)), ((16, 128), (24, 96), (64, 256)),
             (limits(1.5), (11,), (14,))):
         x = known_spectrum(design)
-        ax.axhline(1, color=MUTED, lw=.6)
+        ax.axhline(1, color=MUTED, lw=THIN)
         for method, color in (('jackknife', ORANGE), ('unit', BLUE), ('matched', GREEN)):
             if method in x[32]:
                 ratio, error = np.array([x[m][method] for m in x]).T
-                ax.errorbar(list(x), ratio, 2 * error, color=color, marker=MARKER[color], ms=SIZE[color], lw=1.1, elinewidth=.6,
+                ax.errorbar(list(x), ratio, 2 * error, color=color, marker=MARKER[color], ms=SIZE[color], lw=LINE, elinewidth=THIN,
                             capsize=0, clip_on=False)
         for level in levels:
             ax.plot(guide, level / np.array(guide), zorder=3, **slope)
@@ -128,11 +130,11 @@ def products():
     for ax, letter, (name, group) in zip(axes, 'abc', decay_groups().items()):
         loss = {setting: x[group] for setting, x in product_losses().items()}
         for k, color in enumerate((INK, BLUE, GREEN)):
-            for settings, style in ((more_columns, dict(ls=(0, (3, 2)), mfc='white', lw=.8)),
-                                    (more_passes, dict(ls='-', mfc=color, lw=1.1))):
+            for settings, style in ((more_columns, dict(ls=(0, (3, 2)), mfc='white', lw=THIN)),
+                                    (more_passes, dict(ls='-', mfc=color, lw=LINE))):
                 points = [(n, np.sqrt(np.median(loss[s][:, k]))) for n, s in zip(number, settings)
                           if (loss[s][:, ORDINARY] >= SMALLEST_LOSS).any()]
-                ax.plot(*zip(*points), color=color, marker=MARKER[color], ms=SIZE[color], mew=.8, clip_on=False, **style)
+                ax.plot(*zip(*points), color=color, marker=MARKER[color], ms=SIZE[color], mew=THIN, clip_on=False, **style)
         scales(ax, f'({letter}) {name} decay', 'matrix-vector products', x='linear')
         ticks(ax.xaxis, number)
         ax.set_xlim(38, 202)
@@ -141,8 +143,8 @@ def products():
         ax.set_ylim(3e-9, 3)
     axes[0].set_ylabel('root mean loss')
     entries = [entry(INK, 'ordinary Nyström'), entry(BLUE, 'unit equation'), entry(GREEN, 'size-matched equation'),
-               Line2D([], [], color=MUTED, lw=1.1, label='more passes'),
-               Line2D([], [], color=MUTED, lw=.8, ls=(0, (3, 2)), label='more columns')]
+               Line2D([], [], color=MUTED, lw=LINE, label='more passes'),
+               Line2D([], [], color=MUTED, lw=THIN, ls=(0, (3, 2)), label='more columns')]
     return finish(fig, entries, 1.1, 1.3, 2.2)
 
 
@@ -162,7 +164,7 @@ def gaps():
     for ax, q, title in zip(axes, (1, 2), ('(a) one pass, conditions (C1)–(C3)', '(b) two passes, all eigenvalues')):
         x, group = scaled_gaps(q)
         interval = np.digitize(x, edges) - 1
-        ax.axhline(1, color=MUTED, lw=.6)
+        ax.axhline(1, color=MUTED, lw=THIN)
         for equation, color in ((UNIT, BLUE), (MATCHED, GREEN)):
             ratio = single(q).ratio[equation][group]
             low, median, high = np.array([np.quantile(ratio[interval == j], (.05, .5, .95)) for j in range(len(middle))]).T
